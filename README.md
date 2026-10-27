@@ -96,9 +96,27 @@ Sharing remains manual. The current implementation opens a WhatsApp chat with a 
 
 ## Preview
 
+Screenshots from the working app, using synthetic wedding data in local Firebase emulators. No real guest records are shown. New live accounts still start with zero data.
+
+Click a preview to view the full-size screenshot.
+
+<table>
+  <tr>
+    <td align="center"><strong>Wedding dashboard</strong><br /><br /><a href="docs/images/gather-dashboard.png"><img src="docs/images/gather-dashboard.png" alt="Wedding dashboard with confirmed people, invitation totals and RSVP status" height="240" /></a></td>
+    <td align="center"><strong>Guest list &amp; catering</strong><br /><br /><a href="docs/images/gather-guests-catering.png"><img src="docs/images/gather-guests-catering.png" alt="Guest list with attending and pending families, vegetarian meals and arrival times" height="240" /></a></td>
+  </tr>
+  <tr>
+    <td align="center"><strong>Invitation editor</strong><br /><br /><a href="docs/images/gather-invitation-editor.png"><img src="docs/images/gather-invitation-editor.png" alt="Invitation editor with date, venue, RSVP deadline and live invitation preview" height="240" /></a></td>
+    <td align="center"><strong>Family RSVP</strong><br /><br /><a href="docs/images/gather-rsvp.png"><img src="docs/images/gather-rsvp.png" alt="Private family RSVP form with attendance, people count, meal preferences and arrival time" height="240" /></a></td>
+  </tr>
+</table>
+
+<details>
+<summary>Preview email signup</summary>
+
 <img src="docs/images/gather-signup.png" alt="Gather signup screen with name, email, password and confirmation fields" width="440" />
 
-The screenshot shows the Firebase email signup interface captured during local testing.
+</details>
 
 ## Technology and architecture
 
