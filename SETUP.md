@@ -62,3 +62,11 @@ Only this explicit local mode uses emulators. Production builds reject emulator 
 ## Existing version and records
 
 The previous OpenAI Sites publication is preserved. This migration does not silently copy its D1 database or change its existing links. Records and accounts from that version require a separate, explicit data migration if needed; old links continue pointing at the old host. New Firebase invitations use the Firebase Hosting origin automatically.
+
+## Automatic updates from GitHub
+
+For the original `Luckykumawat/Gather` repository, pushes to `main` are configured to build, test and deploy to `golangi` through `.github/workflows/firebase-deploy.yml`. Check the repository's Actions tab for completion. A manual run is available for `main` too.
+
+The workflow authenticates using a dedicated Google Cloud Workload Identity Federation provider and service account, restricted to the repository's numeric ID/owner ID and main branch. It does not need a stored service-account key or a Firebase login token. The configured identity is specific to this repository/project; another Firebase project must configure its own provider, service-account permissions and workflow identifiers.
+
+The automated release includes Hosting, Firestore rules and indexes. It does not change Email/Password provider settings or import user data. No forced index deletion is enabled. Manual deployment remains available as described above.

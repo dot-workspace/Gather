@@ -220,7 +220,27 @@ firebase deploy --project golangi --only firestore,hosting
 
 This publishes the built website, Firestore rules, and index configuration. It targets the project's default Hosting site and replaces that site's deployed content. Firebase's final deployment output is authoritative for the live URL and success status.
 
-**Pushing to GitHub does not automatically deploy this app.** There is no deployment workflow in this repository. After code changes, run the deployment command separately.
+### Automatic deployment from GitHub
+
+Pushes to **`main`** in **`Luckykumawat/Gather`** run [Deploy Gather to Firebase](.github/workflows/firebase-deploy.yml). After successful checks, the workflow publishes Hosting files, Firestore rules and indexes to **`golangi`**. A failed check stops that release before deployment.
+
+The workflow:
+
+1. Checks out the pushed commit and installs the lockfile dependencies with `npm ci`.
+2. Runs the production configuration guard, TypeScript checks and Vite build.
+3. Runs the Firestore rules tests against `demo-gather-rules`, never the production database.
+4. Obtains a short-lived Google Cloud credential through GitHub OIDC / Workload Identity Federation.
+5. Deploys to Firebase with `--non-interactive` and without `--force`.
+
+See status and logs in [GitHub Actions](https://github.com/Luckykumawat/Gather/actions/workflows/firebase-deploy.yml). You can also select **Run workflow → main** there to redeploy the current main branch. Production deployments are serialized to avoid simultaneous publishes.
+
+Authentication is restricted to this repository's numeric ID and owner ID, `refs/heads/main`, and push/manual workflow events. The dedicated service account is `gather-github-deploy@golangi.iam.gserviceaccount.com`. Its project roles cover Hosting, Firebase rules, Firestore indexes and API-key metadata needed by the Firebase CLI. It does not receive project Owner or Editor access. No service-account JSON key, Firebase login token, or deployment secret is stored in this repository or GitHub Secrets.
+
+The workflow is bound to this project's identity provider; cloning/forking it does not grant deployment access. A new owner/project must create its own trust configuration before enabling deployments. Temporary credential files are ignored by Git and cleaned up by the authentication action. The project owner can revoke automation by removing the workload-identity service-account binding.
+
+Manual `npm run deploy` remains available. Authentication-provider settings, account records and database contents are not recreated on each deployment. Firestore rule and index definitions **are** released from this repository, so review those changes before pushing to main. Changes that require interactive index deletion approval will stop the workflow instead of being forced.
+
+Automatic deployment remains subject to the Firebase and GitHub Actions allowances for the account; it does not enable a paid Firebase plan.
 
 Firebase Hosting stores the built website. Deleting the local source folder or switching off the development computer does not stop the already deployed app. Keep this repository to make future changes; user records and accounts are stored in Firebase, not backed up by GitHub.
 
@@ -325,6 +345,8 @@ The implementation is designed for Firebase Spark allowances using regular Hosti
 
 ```text
 Gather/
+├── .github/workflows/
+│   └── firebase-deploy.yml     # Checked deployment from main using short-lived Google auth
 ├── src/
 │   ├── App.tsx                 # Planner, invitation, guest list and RSVP interface
 │   ├── auth-screen.tsx         # Email signup/login/verification/reset screens
