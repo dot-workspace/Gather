@@ -12,10 +12,9 @@ This source is configured for Firebase project **golangi**. The Firebase web con
 
 ## Publish
 
-Open the macOS Terminal app and enter:
+From the cloned repository directory, enter:
 
 ```sh
-cd '/Users/bci/Documents/Codex/2026-10-27/i-want-to-make-a-app/work/gather-firebase'
 npx firebase login --reauth
 npm run deploy
 ```
@@ -24,7 +23,7 @@ Complete browser authentication with the account that owns `golangi`. Never past
 
 For a downloaded source archive on another computer: extract it, `cd` into the extracted folder, run `npm ci`, then `npx firebase login` and `npm run deploy`.
 
-Expected default Hosting URL: https://golangi.web.app . This is an expected address until Firebase confirms deployment; an existing Hosting site may have different configuration. The CLI result is authoritative. Deploying replaces the existing content of the project's default Hosting site, so inspect any existing site before the first deployment.
+Default Hosting URL: https://golangi.web.app . Firebase's deployment output confirms the URL for each release. Deploying replaces the existing content of the project's default Hosting site, so inspect any existing site before the first deployment.
 
 ## User experience
 
