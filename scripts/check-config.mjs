@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import {loadEnv} from 'vite';
+const env={...loadEnv('production',process.cwd(),'VITE_'),...process.env};
+const base=JSON.parse(fs.readFileSync('src/firebase-config.json','utf8'));
+for(const [key,value] of Object.entries({VITE_FIREBASE_API_KEY:base.apiKey,VITE_FIREBASE_AUTH_DOMAIN:base.authDomain,VITE_FIREBASE_PROJECT_ID:base.projectId,VITE_FIREBASE_APP_ID:base.appId}))env[key] ||= value;
+const expected=JSON.parse(fs.readFileSync('.firebaserc','utf8')).projects.default;if(env.VITE_FIREBASE_PROJECT_ID!==expected)throw Error('App config and deployment project do not match.');
+const required=['VITE_FIREBASE_API_KEY','VITE_FIREBASE_AUTH_DOMAIN','VITE_FIREBASE_PROJECT_ID','VITE_FIREBASE_APP_ID'];
+if(required.some(k=>!env[k]))throw Error('Firebase configuration is missing. Copy .env.example to .env.local and fill in your Web app configuration before deploying.');
+if(env.VITE_USE_EMULATORS==='true'||env.VITE_FIREBASE_PROJECT_ID.startsWith('demo-'))throw Error('Emulator configuration cannot be published.');
+console.log('Firebase web configuration present.');

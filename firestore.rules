@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() { return request.auth != null && request.auth.token.email_verified == true; }
+    function owns(uid) { return verified() && request.auth.uid == uid; }
+    function planner(id) { return get(/databases/$(database)/documents/planners/$(id)).data; }
+    function beforeEvent(p) { return p.endsAt == null || request.time <= p.endsAt; }
+    function validEvent(d) {
+      return d.keys().hasAll(['ownerId','title','message','date','time','address','location','deadline','image','endsAt','rsvpClosesAt','updatedAt'])
+        && d.keys().hasOnly(['ownerId','title','message','date','time','address','location','deadline','image','endsAt','rsvpClosesAt','updatedAt'])
+        && d.ownerId is string && d.title is string && d.title.size() <= 150
+        && d.message is string && d.message.size() <= 3000
+        && d.address is string && d.address.size() <= 500
+        && d.location is string && d.location.size() <= 500
+        && d.image is string && d.image.size() <= 700000
+        && (d.image == '' || d.image.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+'))
+        && d.date is string && (d.date == '' || d.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && d.deadline is string && (d.deadline == '' || d.deadline.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+        && (d.date == '' || d.deadline == '' || d.deadline <= d.date)
+        && d.time is string && (d.time == '' || d.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]'))
+        && (d.endsAt == null || d.endsAt is timestamp)
+        && (d.rsvpClosesAt == null || d.rsvpClosesAt is timestamp)
+        && (d.endsAt == null || d.rsvpClosesAt <= d.endsAt)
+        && d.updatedAt == request.time;
+    }
+    match /planners/{id} {
+      allow read: if owns(resource.data.ownerId);
+      allow create: if owns(request.resource.data.ownerId) && validEvent(request.resource.data);
+      allow update: if owns(resource.data.ownerId) && request.resource.data.ownerId == resource.data.ownerId && beforeEvent(resource.data) && validEvent(request.resource.data);
+    }
+    // Public event details contain no guest list, phone numbers, or host email.
+    // The unguessable event ID is discovered only through a private invitation.
+    match /events/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if owns(request.resource.data.ownerId) && validEvent(request.resource.data)
+        && request.resource.data == getAfter(/databases/$(database)/documents/planners/$(id)).data;
+      allow update: if owns(resource.data.ownerId) && beforeEvent(resource.data)
+        && request.resource.data == getAfter(/databases/$(database)/documents/planners/$(id)).data && validEvent(request.resource.data);
+    }
+    match /contacts/{token} {
+      allow read: if owns(resource.data.ownerId);
+      allow create: if owns(request.resource.data.ownerId)
+        && owns(planner(request.resource.data.plannerId).ownerId) && beforeEvent(planner(request.resource.data.plannerId))
+        && request.resource.data.keys().hasOnly(['ownerId','plannerId','phone'])
+        && request.resource.data.plannerId is string && request.resource.data.phone is string && request.resource.data.phone.size() <= 25;
+    }
+    match /invitations/{token} {
+      // Possession of this private, random UUID link grants access to this RSVP only.
+      allow get: if true;
+      allow list: if owns(resource.data.ownerId);
+      allow create: if token.matches('[a-f0-9-]{36}') && owns(request.resource.data.ownerId)
+        && owns(planner(request.resource.data.plannerId).ownerId) && beforeEvent(planner(request.resource.data.plannerId))
+        && request.resource.data.keys().hasAll(['ownerId','plannerId','name','status','members','veg','arrival','message','respondedAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerId','plannerId','name','status','members','veg','arrival','message','respondedAt','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+        && request.resource.data.status == 'pending' && request.resource.data.members == 0 && request.resource.data.veg == 0
+        && request.resource.data.arrival == '' && request.resource.data.message == '' && request.resource.data.respondedAt == null
+        && request.resource.data.updatedAt == request.time;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','members','veg','arrival','message','respondedAt','updatedAt'])
+        && (get(/databases/$(database)/documents/events/$(resource.data.plannerId)).data.rsvpClosesAt == null
+          || request.time <= get(/databases/$(database)/documents/events/$(resource.data.plannerId)).data.rsvpClosesAt)
+        && request.resource.data.message is string && request.resource.data.message.size() <= 1000
+        && request.resource.data.respondedAt == request.time && request.resource.data.updatedAt == request.time
+        && ((request.resource.data.status == 'no' && request.resource.data.members == 0 && request.resource.data.veg == 0 && request.resource.data.arrival == '')
+          || (request.resource.data.status == 'yes' && request.resource.data.members is int && request.resource.data.members >= 1 && request.resource.data.members <= 100
+            && request.resource.data.veg is int && request.resource.data.veg >= 0 && request.resource.data.veg <= request.resource.data.members
+            && request.resource.data.arrival is string && request.resource.data.arrival.matches('([01][0-9]|2[0-3]):[0-5][0-9]')));
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}
