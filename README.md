@@ -234,13 +234,13 @@ The workflow:
 
 See status and logs in [GitHub Actions](https://github.com/Luckykumawat/Gather/actions/workflows/firebase-deploy.yml). You can also select **Run workflow → main** there to redeploy the current main branch. Production deployments are serialized to avoid simultaneous publishes.
 
-Authentication is restricted to this repository's numeric ID and owner ID, `refs/heads/main`, and push/manual workflow events. The dedicated service account is `gather-github-deploy@golangi.iam.gserviceaccount.com`. Its project roles cover Hosting, Firebase rules, Firestore indexes and API-key metadata needed by the Firebase CLI. It does not receive project Owner or Editor access. No service-account JSON key, Firebase login token, or deployment secret is stored in this repository or GitHub Secrets.
+Authentication is restricted to this repository's numeric ID and owner ID, `refs/heads/main`, and push/manual workflow events. The dedicated service account is `gather-github-deploy@golangi.iam.gserviceaccount.com`. Its project roles cover Hosting, Firebase rules, Firestore indexes, service-status metadata and API-key metadata needed by the Firebase CLI. It does not receive project Owner or Editor access. No service-account JSON key, Firebase login token, or deployment secret is stored in this repository or GitHub Secrets.
 
 The workflow is bound to this project's identity provider; cloning/forking it does not grant deployment access. A new owner/project must create its own trust configuration before enabling deployments. Temporary credential files are ignored by Git and cleaned up by the authentication action. The project owner can revoke automation by removing the workload-identity service-account binding.
 
 Manual `npm run deploy` remains available. Authentication-provider settings, account records and database contents are not recreated on each deployment. Firestore rule and index definitions **are** released from this repository, so review those changes before pushing to main. Changes that require interactive index deletion approval will stop the workflow instead of being forced.
 
-Automatic deployment remains subject to the Firebase and GitHub Actions allowances for the account; it does not enable a paid Firebase plan.
+Automatic deployment remains subject to the Firebase and GitHub Actions allowances for the account; it does not enable a paid Firebase plan. See [Automatic deployment operations](docs/automatic-deployment.md) for the configured roles, troubleshooting and how to revoke access.
 
 Firebase Hosting stores the built website. Deleting the local source folder or switching off the development computer does not stop the already deployed app. Keep this repository to make future changes; user records and accounts are stored in Firebase, not backed up by GitHub.
 
