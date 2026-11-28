@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.repository == 'Luckykumawat/Gather' && github.ref == 'refs/heads/main'
+    if: github.repository == 'dot-workspace/Gather' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
