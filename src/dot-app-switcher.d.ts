@@ -17,6 +17,7 @@ declare module '@dot-workspace/dot-id' {
     getSession(): DotSession | null;
     getApps(): string[];
     signIn(opts?: { returnTo?: string }): void;
+    signOut(): void;
     consumeCallback(): Promise<DotSession | null>;
     onAuthChange(cb: (s: DotSession | null) => void): () => void;
   };
