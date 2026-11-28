@@ -12,7 +12,7 @@
     "test:rules": "firebase emulators:exec --project demo-gather-rules --only firestore 'node --test tests/rules.test.mjs'"
   },
   "dependencies": {
-    "@dot-workspace/app-switcher": "0.3.0",
+    "@dot-workspace/app-switcher": "0.3.1",
     "@dot-workspace/ask-dobal": "0.1.2",
     "@dot-workspace/dot-id": "0.1.0",
     "firebase": "^12.0.0",
