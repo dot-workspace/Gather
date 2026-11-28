@@ -12,6 +12,7 @@
     "test:rules": "firebase emulators:exec --project demo-gather-rules --only firestore 'node --test tests/rules.test.mjs'"
   },
   "dependencies": {
+    "@dot-workspace/app-switcher": "0.2.0",
     "firebase": "^12.0.0",
     "lucide-react": "^1.31.0",
     "react": "19.2.6",

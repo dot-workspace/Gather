@@ -47,6 +47,8 @@ jobs:
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Type-check and build the production app
         run: npm run build
